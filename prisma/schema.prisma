@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Categoria {
+  id       Int                     @id @default(autoincrement())
+  nome     String
+  produtos ProdutoPersonalizavel[]
+}
+
+model ProdutoPersonalizavel {
+  id           Int      @id @default(autoincrement())
+  nome         String
+  descricao    String?
+  id_categoria Int
+  criado_em    DateTime @default(now())
+
+  categoria Categoria         @relation(fields: [id_categoria], references: [id], onDelete: Restrict)
+  imagens   ImagemProduto[]
+  variacoes ProdutoVariacao[]
+}
+
+model Tamanho {
+  id        Int               @id @default(autoincrement())
+  sigla     String            @unique
+  variacoes ProdutoVariacao[]
+}
+
+model Cor {
+  id        Int               @id @default(autoincrement())
+  nome      String
+  hex_code  String
+  imagens   ImagemProduto[]
+  variacoes ProdutoVariacao[]
+}
+
+enum TipoVisualizacao {
+  APRESENTACAO
+  FRENTE
+  COSTAS
+}
+
+model ImagemProduto {
+  id                 Int              @id @default(autoincrement())
+  id_produto         Int
+  id_cor             Int
+  id_externo_storage String
+  tipo_visualizacao  TipoVisualizacao
+
+  produto ProdutoPersonalizavel @relation(fields: [id_produto], references: [id], onDelete: Cascade)
+  cor     Cor                   @relation(fields: [id_cor], references: [id], onDelete: Restrict)
+}
+
+model ProdutoVariacao {
+  id             Int   @id @default(autoincrement())
+  id_produto     Int
+  id_tamanho     Int?  // Opcional conforme a US 5.1.1 CA-07
+  id_cor         Int
+  preco_variavel Float
+
+  produto ProdutoPersonalizavel @relation(fields: [id_produto], references: [id], onDelete: Restrict)
+  tamanho Tamanho?              @relation(fields: [id_tamanho], references: [id], onDelete: Restrict)
+  cor     Cor                   @relation(fields: [id_cor], references: [id], onDelete: Restrict)
+  itens   ItemPedido[]
+}
+
+model Estampa {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  criado_em DateTime @default(now())
+
+  imagens ImagemEstampa[]
+  estilos EstampaEstilo[]
+  itens   ItemPedido[]
+}
+
+model ImagemEstampa {
+  id                 Int    @id @default(autoincrement())
+  id_estampa         Int
+  id_externo_storage String
+
+  estampa Estampa @relation(fields: [id_estampa], references: [id], onDelete: Cascade)
+}
+
+model Estilo {
+  id       Int             @id @default(autoincrement())
+  nome     String          @unique
+  estampas EstampaEstilo[]
+}
+
+model EstampaEstilo {
+  id_estampa Int
+  id_estilo  Int
+
+  estampa Estampa @relation(fields: [id_estampa], references: [id], onDelete: Cascade)
+  estilo  Estilo  @relation(fields: [id_estilo], references: [id], onDelete: Cascade)
+
+  @@id([id_estampa, id_estilo])
+}
+
+model Usuario {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  email       String   @unique
+  cpf         String   @unique
+  senha_hash  String
+  tipo_perfil String
+  criado_em   DateTime @default(now())
+
+  pedidos Pedido[]
+}
+
+model Pedido {
+  id            Int      @id @default(autoincrement())
+  id_usuario    Int
+  data_pedido   DateTime @default(now())
+  status_pedido String
+  valor_total   Float
+
+  usuario Usuario      @relation(fields: [id_usuario], references: [id], onDelete: Restrict)
+  itens   ItemPedido[]
+}
+
+model ItemPedido {
+  id                  Int   @id @default(autoincrement())
+  id_pedido           Int
+  id_produto_variacao Int
+  id_estampa          Int?
+  quantidade          Int
+  preco_unitario      Float
+
+  pedido   Pedido          @relation(fields: [id_pedido], references: [id], onDelete: Cascade)
+  variacao ProdutoVariacao @relation(fields: [id_produto_variacao], references: [id], onDelete: Restrict)
+  estampa  Estampa?        @relation(fields: [id_estampa], references: [id], onDelete: Restrict)
+}
