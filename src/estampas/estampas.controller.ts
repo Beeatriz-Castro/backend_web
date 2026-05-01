@@ -1,7 +1,7 @@
 import { Controller, Post, Body, Param, Delete, ParseIntPipe } from '@nestjs/common';
-import { CreateEstampaUseCase } from './create-estampa.use-case.js';
-import { DeleteEstampaUseCase } from './delete-estampa.use-case.js';
-import { CreateEstampaDto } from './create-estampa.dto.js';
+import { CreateEstampaUseCase } from './create-estampa.use-case';
+import { DeleteEstampaUseCase } from './delete-estampa.use-case';
+import { CreateEstampaDto } from './create-estampa.dto';
 
 @Controller('estampas')
 export class EstampasController {
