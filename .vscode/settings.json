@@ -1,0 +1,9 @@
+{
+  "prisma.pinToPrisma6": true,
+  "eslint.rules.customizations": [
+    {
+      "rule": "*",
+      "severity": "warn"
+    }
+  ]
+}
