@@ -2,10 +2,18 @@ import { Module } from '@nestjs/common';
 import { EstampasController } from './estampas.controller';
 import { CreateEstampaUseCase } from './create-estampa.use-case';
 import { DeleteEstampaUseCase } from './delete-estampa.use-case';
-import { PrismaService } from '../prisma.service'; // Usamos '../' porque o PrismaService ficou na pasta raiz src/
+import { ListEstampasUseCase } from './list-estampas.use-case';
+import { ListEstilosUseCase } from './list-estilos.use-case';
+import { PrismaService } from '../prisma.service';
 
 @Module({
   controllers: [EstampasController],
-  providers: [CreateEstampaUseCase, DeleteEstampaUseCase, PrismaService],
+  providers: [
+    CreateEstampaUseCase,
+    DeleteEstampaUseCase,
+    ListEstampasUseCase,
+    ListEstilosUseCase,
+    PrismaService,
+  ],
 })
 export class EstampasModule {}

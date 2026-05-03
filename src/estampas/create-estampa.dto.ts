@@ -1,5 +1,5 @@
 export class CreateEstampaDto {
   nome!: string;
   idExternoStorage!: string;
-  estilosIds!: number[];
+  estilosNomes!: string[];
 }
