@@ -16,8 +16,13 @@ export class CreateEstampaUseCase {
           },
         },
         estilos: {
-          create: data.estilosIds.map((idEstilo) => ({
-            estilo: { connect: { id: idEstilo } },
+          create: data.estilosNomes.map((nome) => ({
+            estilo: {
+              connectOrCreate: {
+                where: { nome },
+                create: { nome },
+              },
+            },
           })),
         },
       },
