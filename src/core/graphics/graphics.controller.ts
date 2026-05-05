@@ -9,6 +9,7 @@ import {
   UseInterceptors,
   UploadedFile,
   Query,
+  Patch,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
@@ -17,6 +18,8 @@ import { CreateEstampaUseCase } from './use-cases/create-estampa.use-case';
 import { DeleteEstampaUseCase } from './use-cases/delete-estampa.use-case';
 import { ListEstampasUseCase } from './use-cases/list-estampas.use-case';
 import { ListEstilosUseCase } from './use-cases/list-estilos.use-case';
+import type { UpdateEstampaDto } from './dtos/update-estampa.dto';
+import { UpdateEstampaUseCase } from './use-cases/update-estampa.use-case';
 
 @Controller('estampas')
 export class EstampasController {
@@ -25,6 +28,7 @@ export class EstampasController {
     private readonly deleteEstampaUseCase: DeleteEstampaUseCase,
     private readonly listEstampasUseCase: ListEstampasUseCase,
     private readonly listEstilosUseCase: ListEstilosUseCase,
+    private readonly updateEstampaUseCase: UpdateEstampaUseCase,
   ) {}
 
   @Get()
@@ -77,6 +81,14 @@ export class EstampasController {
       idExternoStorage: file.filename,
       estilosNomes,
     });
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateEstampaDto: UpdateEstampaDto,
+  ) {
+    return this.updateEstampaUseCase.execute(id, updateEstampaDto);
   }
 
   @Delete(':id')
