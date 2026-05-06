@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import { EstampasModule } from './estampas/estampas.module';
+import { DatabaseModule } from './persistence/database/database.module';
 
 @Module({
-  imports: [EstampasModule],
+  imports: [DatabaseModule, EstampasModule],
   controllers: [],
   providers: [],
 })
