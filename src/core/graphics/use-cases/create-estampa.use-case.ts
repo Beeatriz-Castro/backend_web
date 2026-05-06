@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma.service';
-import { CreateEstampaDto } from './create-estampa.dto';
+import { PrismaService } from '../../../persistence/database/prisma.service';
+import { CreateEstampaDto } from '../dtos/create-estampa.dto';
 
 @Injectable()
 export class CreateEstampaUseCase {
