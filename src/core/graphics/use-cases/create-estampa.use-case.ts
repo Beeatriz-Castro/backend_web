@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../../persistence/database/prisma.service';
 import { CreateEstampaDto } from '../dtos/create-estampa.dto';
 
@@ -7,6 +7,22 @@ export class CreateEstampaUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(data: CreateEstampaDto) {
+    if (!data.nome || data.nome.trim() === '') {
+      throw new BadRequestException(
+        'O campo "nome" é obrigatório e não pode estar vazio.',
+      );
+    }
+
+    if (!data.idExternoStorage || data.idExternoStorage.trim() === '') {
+      throw new BadRequestException('A imagem da estampa é obrigatória.');
+    }
+
+    if (!data.estilosNomes || data.estilosNomes.length === 0) {
+      throw new BadRequestException(
+        'A estampa deve estar vinculada a pelo menos um estilo.',
+      );
+    }
+
     return this.prisma.estampa.create({
       data: {
         nome: data.nome,
