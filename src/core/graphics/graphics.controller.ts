@@ -54,6 +54,7 @@ export class EstampasController {
     @Body('estilosNomes') estilosNomesRaw: string,
   ) {
     const estilosNomes: string[] = JSON.parse(estilosNomesRaw);
+
     return this.createEstampaUseCase.execute({
       nome,
       idExternoStorage: file.filename,
