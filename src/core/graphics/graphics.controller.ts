@@ -1,11 +1,21 @@
-import { Controller, Post, Get, Body, Param, Delete, ParseIntPipe, UseInterceptors, UploadedFile } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  Delete,
+  ParseIntPipe,
+  UseInterceptors,
+  UploadedFile,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
-import { CreateEstampaUseCase } from './create-estampa.use-case';
-import { DeleteEstampaUseCase } from './delete-estampa.use-case';
-import { ListEstampasUseCase } from './list-estampas.use-case';
-import { ListEstilosUseCase } from './list-estilos.use-case';
+import { CreateEstampaUseCase } from './use-cases/create-estampa.use-case';
+import { DeleteEstampaUseCase } from './use-cases/delete-estampa.use-case';
+import { ListEstampasUseCase } from './use-cases/list-estampas.use-case';
+import { ListEstilosUseCase } from './use-cases/list-estilos.use-case';
 
 @Controller('estampas')
 export class EstampasController {
@@ -27,21 +37,24 @@ export class EstampasController {
   }
 
   @Post()
-  @UseInterceptors(FileInterceptor('image', {
-    storage: diskStorage({
-      destination: './uploads',
-      filename: (_req, file, cb) => {
-        const uniqueName = `${Date.now()}${extname(file.originalname)}`;
-        cb(null, uniqueName);
-      },
+  @UseInterceptors(
+    FileInterceptor('image', {
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (_req, file, cb) => {
+          const uniqueName = `${Date.now()}${extname(file.originalname)}`;
+          cb(null, uniqueName);
+        },
+      }),
     }),
-  }))
+  )
   create(
     @UploadedFile() file: Express.Multer.File,
     @Body('nome') nome: string,
     @Body('estilosNomes') estilosNomesRaw: string,
   ) {
     const estilosNomes: string[] = JSON.parse(estilosNomesRaw);
+
     return this.createEstampaUseCase.execute({
       nome,
       idExternoStorage: file.filename,
