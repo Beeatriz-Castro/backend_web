@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   UseInterceptors,
   UploadedFile,
+  Query,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
@@ -27,8 +28,24 @@ export class EstampasController {
   ) {}
 
   @Get()
-  list() {
-    return this.listEstampasUseCase.execute();
+  list(
+    @Query('search') search?: string,
+    @Query('estiloIds') estiloIdsRaw?: string,
+  ) {
+    let estiloIds: number[] | undefined = undefined;
+    if (estiloIdsRaw) {
+      try {
+        estiloIds = JSON.parse(estiloIdsRaw);
+        if (!Array.isArray(estiloIds)) estiloIds = undefined;
+        else estiloIds = estiloIds.map(Number).filter((id) => !isNaN(id));
+      } catch {
+        estiloIds = undefined;
+      }
+    }
+    if (search && search.length > 200) {
+      throw new Error('search param max length is 200');
+    }
+    return this.listEstampasUseCase.execute({ search, estiloIds });
   }
 
   @Get('estilos')
