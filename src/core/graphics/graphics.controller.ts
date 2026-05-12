@@ -14,21 +14,21 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
-import { CreateEstampaUseCase } from './use-cases/create-estampa.use-case';
-import { DeleteEstampaUseCase } from './use-cases/delete-estampa.use-case';
-import { ListEstampasUseCase } from './use-cases/list-estampas.use-case';
-import { ListEstilosUseCase } from './use-cases/list-estilos.use-case';
-import type { UpdateEstampaDto } from './dtos/update-estampa.dto';
-import { UpdateEstampaUseCase } from './use-cases/update-estampa.use-case';
+import { CreateGraphicUseCase } from './use-cases/create-graphic.use-case';
+import { DeleteGraphicUseCase } from './use-cases/delete-graphic.use-case';
+import { ListGraphicsUseCase } from './use-cases/list-graphics.use-case';
+import { ListStylesUseCase } from './use-cases/list-styles.use-case';
+import type { UpdateGraphicDto } from './dtos/update-graphic.dto';
+import { UpdateGraphicUseCase } from './use-cases/update-graphic.use-case';
 
 @Controller('estampas')
-export class EstampasController {
+export class GraphicsController {
   constructor(
-    private readonly createEstampaUseCase: CreateEstampaUseCase,
-    private readonly deleteEstampaUseCase: DeleteEstampaUseCase,
-    private readonly listEstampasUseCase: ListEstampasUseCase,
-    private readonly listEstilosUseCase: ListEstilosUseCase,
-    private readonly updateEstampaUseCase: UpdateEstampaUseCase,
+    private readonly createGraphicUseCase: CreateGraphicUseCase,
+    private readonly deleteGraphicUseCase: DeleteGraphicUseCase,
+    private readonly listGraphicsUseCase: ListGraphicsUseCase,
+    private readonly listStylesUseCase: ListStylesUseCase,
+    private readonly updateGraphicUseCase: UpdateGraphicUseCase,
   ) {}
 
   @Get()
@@ -49,12 +49,12 @@ export class EstampasController {
     if (search && search.length > 200) {
       throw new Error('search param max length is 200');
     }
-    return this.listEstampasUseCase.execute({ search, estiloIds });
+    return this.listGraphicsUseCase.execute({ search, estiloIds });
   }
 
   @Get('estilos')
-  listEstilos() {
-    return this.listEstilosUseCase.execute();
+  listStyles() {
+    return this.listStylesUseCase.execute();
   }
 
   @Post()
@@ -76,7 +76,7 @@ export class EstampasController {
   ) {
     const estilosNomes: string[] = JSON.parse(estilosNomesRaw);
 
-    return this.createEstampaUseCase.execute({
+    return this.createGraphicUseCase.execute({
       nome,
       idExternoStorage: file.filename,
       estilosNomes,
@@ -86,13 +86,13 @@ export class EstampasController {
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() updateEstampaDto: UpdateEstampaDto,
+    @Body() updateGraphicDto: UpdateGraphicDto,
   ) {
-    return this.updateEstampaUseCase.execute(id, updateEstampaDto);
+    return this.updateGraphicUseCase.execute(id, updateGraphicDto);
   }
 
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
-    return this.deleteEstampaUseCase.execute(id);
+    return this.deleteGraphicUseCase.execute(id);
   }
 }

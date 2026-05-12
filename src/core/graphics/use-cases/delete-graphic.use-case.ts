@@ -6,7 +6,7 @@ import {
 import { PrismaService } from '../../../persistence/database/prisma.service';
 
 @Injectable()
-export class DeleteEstampaUseCase {
+export class DeleteGraphicUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   // todo: change to soft delete to avoid impacting existing orders

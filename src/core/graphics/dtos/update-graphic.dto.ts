@@ -1,4 +1,4 @@
-export type UpdateEstampaDto = {
+export type UpdateGraphicDto = {
   nome?: string;
   estilosIds?: number[];
 };

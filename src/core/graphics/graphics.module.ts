@@ -1,19 +1,21 @@
 import { Module } from '@nestjs/common';
-import { EstampasController } from './graphics.controller';
-import { CreateEstampaUseCase } from './use-cases/create-estampa.use-case';
-import { DeleteEstampaUseCase } from './use-cases/delete-estampa.use-case';
-import { ListEstampasUseCase } from './use-cases/list-estampas.use-case';
-import { ListEstilosUseCase } from './use-cases/list-estilos.use-case';
+import { GraphicsController } from './graphics.controller';
+import { CreateGraphicUseCase } from './use-cases/create-graphic.use-case';
+import { DeleteGraphicUseCase } from './use-cases/delete-graphic.use-case';
+import { ListGraphicsUseCase } from './use-cases/list-graphics.use-case';
+import { ListStylesUseCase } from './use-cases/list-styles.use-case';
 import { DatabaseModule } from '../../persistence/database/database.module';
+import { UpdateGraphicUseCase } from './use-cases/update-graphic.use-case';
 
 @Module({
   imports: [DatabaseModule],
-  controllers: [EstampasController],
+  controllers: [GraphicsController],
   providers: [
-    CreateEstampaUseCase,
-    DeleteEstampaUseCase,
-    ListEstampasUseCase,
-    ListEstilosUseCase,
+    CreateGraphicUseCase,
+    DeleteGraphicUseCase,
+    ListGraphicsUseCase,
+    ListStylesUseCase,
+    UpdateGraphicUseCase,
   ],
 })
-export class EstampasModule {}
+export class GraphicsModule {}

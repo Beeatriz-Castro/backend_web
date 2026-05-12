@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../persistence/database/prisma.service';
-import { ListEstampasQueryDto } from '../dtos/list-estampas-query.dto';
+import { ListGraphicsQueryDto } from '../dtos/list-graphics-query.dto';
 
 @Injectable()
-export class ListEstampasUseCase {
+export class ListGraphicsUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
-  async execute(params?: ListEstampasQueryDto) {
+  async execute(params?: ListGraphicsQueryDto) {
     const { search, estiloIds } = params || {};
 
     return this.prisma.estampa.findMany({

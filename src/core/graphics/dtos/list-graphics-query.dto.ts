@@ -1,4 +1,4 @@
-export type ListEstampasQueryDto = {
+export type ListGraphicsQueryDto = {
   search?: string;
   estiloIds?: number[];
 };

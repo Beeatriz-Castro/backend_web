@@ -1,12 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../persistence/database/prisma.service';
-import { UpdateEstampaDto } from '../dtos/update-estampa.dto';
+import { UpdateGraphicDto } from '../dtos/update-graphic.dto';
 
 @Injectable()
-export class UpdateEstampaUseCase {
+export class UpdateGraphicUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
-  async execute(id: number, data: UpdateEstampaDto) {
+  async execute(id: number, data: UpdateGraphicDto) {
     const estampaExiste = await this.prisma.estampa.findUnique({
       where: { id },
     });

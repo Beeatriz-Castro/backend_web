@@ -1,12 +1,12 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../../persistence/database/prisma.service';
-import { CreateEstampaDto } from '../dtos/create-estampa.dto';
+import { CreateGraphicDto } from '../dtos/create-graphic.dto';
 
 @Injectable()
-export class CreateEstampaUseCase {
+export class CreateGraphicUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
-  async execute(data: CreateEstampaDto) {
+  async execute(data: CreateGraphicDto) {
     if (!data.nome || data.nome.trim() === '') {
       throw new BadRequestException(
         'O campo "nome" é obrigatório e não pode estar vazio.',
