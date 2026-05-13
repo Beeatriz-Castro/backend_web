@@ -3,7 +3,7 @@ import { PrismaService } from '../../../persistence/database/prisma.service';
 import { CreateCustomizableDto } from '../dtos/create-customizable.dto';
 
 @Injectable()
-export class CreateProdutoPersonalizavelUseCase {
+export class CreateCustomizableUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(data: CreateCustomizableDto) {
