@@ -13,12 +13,18 @@ model Categoria {
   produtos ProdutoPersonalizavel[]
 }
 
+enum Material {
+  NORMAL
+  UV
+}
+
 model ProdutoPersonalizavel {
   id           Int      @id @default(autoincrement())
   nome         String
   descricao    String?
   id_categoria Int
   criado_em    DateTime @default(now())
+  material     Material @default(NORMAL)
 
   categoria Categoria         @relation(fields: [id_categoria], references: [id], onDelete: Restrict)
   imagens   ImagemProduto[]
