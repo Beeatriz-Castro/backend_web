@@ -81,7 +81,7 @@ export class CustomizablesController {
       storage: diskStorage({
         destination: './uploads',
         filename: (_req, file, cb) => {
-          const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extname(file.originalname)}`;
+          const uniqueName = `${Date.now()}${extname(file.originalname)}`;
           cb(null, uniqueName);
         },
       }),
