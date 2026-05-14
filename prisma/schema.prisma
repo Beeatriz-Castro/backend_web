@@ -13,18 +13,12 @@ model Categoria {
   produtos ProdutoPersonalizavel[]
 }
 
-enum Material {
-  NORMAL
-  UV
-}
-
 model ProdutoPersonalizavel {
   id           Int      @id @default(autoincrement())
   nome         String
   descricao    String?
   id_categoria Int
   criado_em    DateTime @default(now())
-  material     Material @default(NORMAL)
 
   categoria Categoria         @relation(fields: [id_categoria], references: [id], onDelete: Restrict)
   imagens   ImagemProduto[]
@@ -56,7 +50,7 @@ model ImagemProduto {
   id_produto         Int
   id_cor             Int
   id_externo_storage String
-  tipo_visualizacao  TipoVisualizacao
+  tipo_visualizacao  TipoVisualizacao @default(APRESENTACAO)
 
   produto ProdutoPersonalizavel @relation(fields: [id_produto], references: [id], onDelete: Cascade)
   cor     Cor                   @relation(fields: [id_cor], references: [id], onDelete: Restrict)
@@ -67,7 +61,6 @@ model ProdutoVariacao {
   id_produto     Int
   id_tamanho     Int?  // Opcional conforme a US 5.1.1 CA-07
   id_cor         Int
-  preco_variavel Float
 
   produto ProdutoPersonalizavel @relation(fields: [id_produto], references: [id], onDelete: Restrict)
   tamanho Tamanho?              @relation(fields: [id_tamanho], references: [id], onDelete: Restrict)
@@ -75,10 +68,16 @@ model ProdutoVariacao {
   itens   ItemPedido[]
 }
 
+enum Material {
+  NORMAL
+  UV
+}
+
 model Estampa {
   id        Int      @id @default(autoincrement())
   nome      String
   criado_em DateTime @default(now())
+  material           Material @default(NORMAL)
 
   imagens ImagemEstampa[]
   estilos EstampaEstilo[]

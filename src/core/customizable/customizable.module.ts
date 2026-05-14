@@ -3,13 +3,15 @@ import { CustomizablesController } from './customizable.controller';
 import { CreateCustomizableUseCase } from './use-cases/create-customizable.use-case';
 import { DatabaseModule } from '../../persistence/database/database.module'; // Verifique se o caminho bate com a sua estrutura
 import { ListCustomizablesUseCase } from './use-cases/list-customizables.use-case';
+import { UpdateCustomizableUseCase } from './use-cases/update-customizable.use-case';
 
 @Module({
   imports: [DatabaseModule],
   controllers: [CustomizablesController],
   providers: [
     CreateCustomizableUseCase,
-    ListCustomizablesUseCase
+    ListCustomizablesUseCase,
+    UpdateCustomizableUseCase
   ],
 })
 export class CustomizablesModule {}

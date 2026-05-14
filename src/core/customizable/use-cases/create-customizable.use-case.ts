@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../persistence/database/prisma.service';
 import { CreateCustomizableDto } from '../dtos/create-customizable.dto';
 
@@ -7,13 +7,20 @@ export class CreateCustomizableUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(data: CreateCustomizableDto) {
+    const categoriaExiste = await this.prisma.categoria.findUnique({
+      where: { id: data.idCategoria }
+    });
+
+    if (!categoriaExiste) {
+      throw new NotFoundException('A categoria informada não existe.');
+    }
+
     const produtoCriado = await this.prisma.produtoPersonalizavel.create({
       data: {
         nome: data.nome,
         descricao: data.descricao,
         id_categoria: data.idCategoria,
-        material: data.material,
-
+        
         imagens: {
           create: data.imagens.map((imagem) => ({
              id_cor: imagem.idCor,
@@ -21,12 +28,10 @@ export class CreateCustomizableUseCase {
              tipo_visualizacao: imagem.tipoVisualizacao
           }))
         },
-        
         variacoes: {
           create: data.variacoes.map((variacao) => ({
             id_cor: variacao.idCor,
-            id_tamanho: variacao.idTamanho,
-            preco_variavel: variacao.precoVariavel || data.preco
+            id_tamanho: variacao.idTamanho
           }))
         }
       }
