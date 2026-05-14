@@ -4,6 +4,7 @@ import {
   Body,
   Patch,
   Param,
+  Delete,
   ParseIntPipe,
   UseInterceptors,
   UploadedFiles,
@@ -18,13 +19,15 @@ import { CreateCustomizableDto } from './dtos/create-customizable.dto';
 import { ListCustomizablesUseCase } from './use-cases/list-customizables.use-case';
 import { UpdateCustomizableUseCase } from './use-cases/update-customizable.use-case';
 import { UpdateCustomizableDto } from './dtos/update-customizable.dto';
+import { DeleteCustomizableUseCase } from './use-cases/delete-customizable.use-case';
 
 @Controller('produtos-personalizaveis')
 export class CustomizablesController {
   constructor(
     private readonly createCustomizableUseCase: CreateCustomizableUseCase,
     private readonly listCustomizablesUseCase: ListCustomizablesUseCase,
-    private readonly updateCustomizableUseCase: UpdateCustomizableUseCase
+    private readonly updateCustomizableUseCase: UpdateCustomizableUseCase,
+    private readonly deleteCustomizableUseCase: DeleteCustomizableUseCase,
   ) {}
 
   @Get()
@@ -111,5 +114,10 @@ export class CustomizablesController {
     }
 
     return this.updateCustomizableUseCase.execute(id, data);
+  }
+
+  @Delete(':id')
+    remove(@Param('id', ParseIntPipe) id: number) {
+      return this.deleteCustomizableUseCase.execute(id);
   }
 }

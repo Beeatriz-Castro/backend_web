@@ -62,7 +62,7 @@ model ProdutoVariacao {
   id_tamanho     Int?  // Opcional conforme a US 5.1.1 CA-07
   id_cor         Int
 
-  produto ProdutoPersonalizavel @relation(fields: [id_produto], references: [id], onDelete: Restrict)
+  produto ProdutoPersonalizavel @relation(fields: [id_produto], references: [id], onDelete: Cascade)
   tamanho Tamanho?              @relation(fields: [id_tamanho], references: [id], onDelete: Restrict)
   cor     Cor                   @relation(fields: [id_cor], references: [id], onDelete: Restrict)
   itens   ItemPedido[]
