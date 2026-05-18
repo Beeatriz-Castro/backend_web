@@ -19,6 +19,7 @@ model ProdutoPersonalizavel {
   descricao    String?
   id_categoria Int
   criado_em    DateTime @default(now())
+  ativo Boolean @default(true)
 
   categoria Categoria         @relation(fields: [id_categoria], references: [id], onDelete: Restrict)
   imagens   ImagemProduto[]
