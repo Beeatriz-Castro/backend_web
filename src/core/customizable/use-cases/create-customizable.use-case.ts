@@ -31,7 +31,8 @@ export class CreateCustomizableUseCase {
         variacoes: {
           create: data.variacoes.map((variacao) => ({
             id_cor: variacao.idCor,
-            id_tamanho: variacao.idTamanho
+            id_tamanho: variacao.idTamanho,
+            estoque: variacao.estoque ?? 0
           }))
         }
       }

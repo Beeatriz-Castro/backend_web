@@ -8,7 +8,8 @@ export type CreateProductImageDto = {
 
 export type createProductVariationDto = {
     idCor: number,
-    idTamanho?: number
+    idTamanho?: number,
+    estoque?: number
 }
 
 export type CreateCustomizableDto = {

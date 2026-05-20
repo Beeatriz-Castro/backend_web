@@ -9,6 +9,7 @@ export type UpdateProductImageDto = {
 export type UpdateProductVariationDto = {
     idCor: number;
     idTamanho?: number;
+    estoque?: number;
 }
 
 export type UpdateCustomizableDto = {

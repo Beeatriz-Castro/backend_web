@@ -23,8 +23,12 @@ export class ListCustomizablesUseCase {
       },
       include: {
         categoria: true,
-        imagens: true,
-        variacoes: true,
+        imagens: {
+          include: { cor: true },
+        },
+        variacoes: {
+          include: { cor: true, tamanho: true },
+        },
       },
       orderBy: { criado_em: 'desc' },
     });
