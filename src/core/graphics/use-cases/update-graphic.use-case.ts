@@ -15,19 +15,36 @@ export class UpdateGraphicUseCase {
       throw new NotFoundException('Estampa não encontrada.');
     }
 
+    await this.prisma.estampaEstilo.deleteMany({
+      where: { id_estampa: id },
+    });
+
+    const updateData: any = {
+      nome: data.nome || undefined,
+      estilos: {
+        create: (data.estilosNomes ?? []).map((nomeEstilo) => ({
+          estilo: {
+            connectOrCreate: {
+              where: { nome: nomeEstilo },
+              create: { nome: nomeEstilo },
+            },
+          },
+        })),
+      },
+    };
+
+    if (data.idExternoStorage) {
+      updateData.imagens = {
+        deleteMany: {},
+        create: {
+          id_externo_storage: data.idExternoStorage,
+        },
+      };
+    }
+
     return this.prisma.estampa.update({
       where: { id },
-      data: {
-        nome: data.nome || undefined,
-        estilos: {
-          set: (data.estilosIds ?? []).map(idEstilo => ({
-            id_estampa_id_estilo: {
-              id_estampa: id,
-              id_estilo: idEstilo
-            }
-          }))
-        }
-      },
+      data: updateData,
       include: {
         imagens: true,
         estilos: { include: { estilo: true } },

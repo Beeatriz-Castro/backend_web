@@ -84,10 +84,45 @@ export class GraphicsController {
   }
 
   @Patch(':id')
+  @UseInterceptors(
+    FileInterceptor('image', {
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (_req, file, cb) => {
+          const uniqueName = `${Date.now()}${extname(file.originalname)}`;
+          cb(null, uniqueName);
+        },
+      }),
+    }),
+  )
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() updateGraphicDto: UpdateGraphicDto,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: any,
   ) {
+    const updateGraphicDto: UpdateGraphicDto = {
+      nome: body.nome,
+    };
+
+    if (file) {
+      updateGraphicDto.idExternoStorage = file.filename;
+    }
+
+    if (body.estilosNomes) {
+      if (Array.isArray(body.estilosNomes)) {
+        updateGraphicDto.estilosNomes = body.estilosNomes;
+      } else {
+        try {
+          const parsed = JSON.parse(body.estilosNomes);
+          updateGraphicDto.estilosNomes = Array.isArray(parsed)
+            ? parsed
+            : [body.estilosNomes];
+        } catch {
+          updateGraphicDto.estilosNomes = [body.estilosNomes];
+        }
+      }
+    }
+
     return this.updateGraphicUseCase.execute(id, updateGraphicDto);
   }
 
