@@ -47,9 +47,17 @@ export class CustomizablesController {
   async list(
     @Query('search') search?: string,
     @Query('categoriaId') categoriaIdRaw?: string,
+    @Query('ativo') ativoRaw?: string,
+    @Query('precoMin') precoMinRaw?: string,
+    @Query('precoMax') precoMaxRaw?: string,
+    @Query('tamanhoSiglas') tamanhoSiglasRaw?: string,
   ) {
     let categoriaId: number | undefined = undefined;
-    
+    let ativo: boolean | undefined = undefined;
+    let precoMin: number | undefined = undefined;
+    let precoMax: number | undefined = undefined;
+    let tamanhoSiglas: string[] | undefined = undefined;
+
     if (categoriaIdRaw) {
       const parsed = parseInt(categoriaIdRaw, 10);
       if (!isNaN(parsed)) {
@@ -57,11 +65,40 @@ export class CustomizablesController {
       }
     }
 
+    if (ativoRaw === 'true') ativo = true;
+    if (ativoRaw === 'false') ativo = false;
+
+    if (precoMinRaw) {
+      const parsed = parseFloat(precoMinRaw);
+      if (!isNaN(parsed)) precoMin = parsed;
+    }
+
+    if (precoMaxRaw) {
+      const parsed = parseFloat(precoMaxRaw);
+      if (!isNaN(parsed)) precoMax = parsed;
+    }
+
+    if (tamanhoSiglasRaw) {
+      try {
+        const parsed = JSON.parse(tamanhoSiglasRaw);
+        if (Array.isArray(parsed)) tamanhoSiglas = parsed;
+      } catch {
+        tamanhoSiglas = undefined;
+      }
+    }
+
     if (search && search.length > 200) {
       throw new BadRequestException('O parâmetro search deve ter no máximo 200 caracteres.');
     }
 
-    return this.listCustomizablesUseCase.execute({ search, categoriaId });
+    return this.listCustomizablesUseCase.execute({
+      search,
+      categoriaId,
+      ativo,
+      precoMin,
+      precoMax,
+      tamanhoSiglas,
+    });
   }
 
   @Get('categorias')
