@@ -28,4 +28,4 @@ import { CreateCategoryUseCase } from './use-cases/create-category.use-case';
     CreateCategoryUseCase,
   ],
 })
-export class CustomizablesModule {}
+export class CustomizablesModule {}
