@@ -48,9 +48,15 @@ export class CustomizablesController {
     @Query('search') search?: string,
     @Query('categoriaId') categoriaIdRaw?: string,
     @Query('ativo') ativoRaw?: string,
+    @Query('precoMin') precoMinRaw?: string,
+    @Query('precoMax') precoMaxRaw?: string,
+    @Query('tamanhoSiglas') tamanhoSiglasRaw?: string,
   ) {
     let categoriaId: number | undefined = undefined;
     let ativo: boolean | undefined = undefined;
+    let precoMin: number | undefined = undefined;
+    let precoMax: number | undefined = undefined;
+    let tamanhoSiglas: string[] | undefined = undefined;
 
     if (categoriaIdRaw) {
       const parsed = parseInt(categoriaIdRaw, 10);
@@ -71,6 +77,31 @@ export class CustomizablesController {
       }
     }
 
+    if (precoMinRaw) {
+      const parsed = parseFloat(precoMinRaw);
+      if (!isNaN(parsed)) {
+        precoMin = parsed;
+      }
+    }
+
+    if (precoMaxRaw) {
+      const parsed = parseFloat(precoMaxRaw);
+      if (!isNaN(parsed)) {
+        precoMax = parsed;
+      }
+    }
+
+    if (tamanhoSiglasRaw) {
+      try {
+        const parsed = JSON.parse(tamanhoSiglasRaw);
+        if (Array.isArray(parsed)) {
+          tamanhoSiglas = parsed;
+        }
+      } catch {
+        tamanhoSiglas = undefined;
+      }
+    }
+
     if (search && search.length > 200) {
       throw new BadRequestException(
         'O parâmetro search deve ter no máximo 200 caracteres.',
@@ -81,6 +112,9 @@ export class CustomizablesController {
       search,
       categoriaId,
       ativo,
+      precoMin,
+      precoMax,
+      tamanhoSiglas,
     });
   }
 
@@ -116,7 +150,9 @@ export class CustomizablesController {
       throw new BadRequestException('O campo "nome" é obrigatório.');
     }
     if (!hexCode || !/^#[0-9A-Fa-f]{6}$/.test(hexCode)) {
-      throw new BadRequestException('O campo "hexCode" deve ser um código hex válido (ex: #FF0000).');
+      throw new BadRequestException(
+        'O campo "hexCode" deve ser um código hex válido (ex: #FF0000).',
+      );
     }
     return this.createColorUseCase.execute(nome.trim(), hexCode);
   }

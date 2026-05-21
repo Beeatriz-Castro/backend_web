@@ -8,22 +8,32 @@ datasource db {
 }
 
 model Categoria {
-  id       Int                     @id @default(autoincrement())
+  id       Int                @id @default(autoincrement())
   nome     String
-  produtos ProdutoPersonalizavel[]
+  produtos CategoriaProduto[]
+}
+
+model CategoriaProduto {
+  id_categoria Int
+  id_produto   Int
+
+  categoria Categoria             @relation(fields: [id_categoria], references: [id], onDelete: Cascade)
+  produto   ProdutoPersonalizavel @relation(fields: [id_produto], references: [id], onDelete: Cascade)
+
+  @@id([id_categoria, id_produto])
 }
 
 model ProdutoPersonalizavel {
-  id           Int      @id @default(autoincrement())
-  nome         String
-  descricao    String?
-  id_categoria Int
-  criado_em    DateTime @default(now())
-  ativo Boolean @default(true)
+  id        Int      @id @default(autoincrement())
+  nome      String
+  descricao String?
+  preco     Float    @default(0)
+  criado_em DateTime @default(now())
+  ativo     Boolean  @default(true)
 
-  categoria Categoria         @relation(fields: [id_categoria], references: [id], onDelete: Restrict)
-  imagens   ImagemProduto[]
-  variacoes ProdutoVariacao[]
+  categorias CategoriaProduto[]
+  imagens    ImagemProduto[]
+  variacoes  ProdutoVariacao[]
 }
 
 model Tamanho {

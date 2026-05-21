@@ -8,36 +8,46 @@ export class UpdateCustomizableUseCase {
 
   async execute(id: number, data: UpdateCustomizableDto) {
     const produtoExiste = await this.prisma.produtoPersonalizavel.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!produtoExiste) {
       throw new NotFoundException('Produto não encontrado.');
     }
 
-    if (data.idCategoria) {
-      const categoriaExiste = await this.prisma.categoria.findUnique({
-        where: { id: data.idCategoria }
+    if (data.categorias && data.categorias.length > 0) {
+      const found = await this.prisma.categoria.findMany({
+        where: { id: { in: data.categorias } },
+        select: { id: true },
       });
-      if (!categoriaExiste) {
-        throw new NotFoundException('A categoria informada não existe.');
+      if (found.length !== data.categorias.length) {
+        throw new NotFoundException('Uma ou mais categorias informadas não existem.');
       }
     }
 
     const updateData: any = {
       nome: data.nome,
       descricao: data.descricao,
-      id_categoria: data.idCategoria,
+      preco: data.preco,
     };
+
+    if (data.categorias) {
+      updateData.categorias = {
+        deleteMany: {},
+        create: data.categorias.map((idCat) => ({
+          id_categoria: idCat,
+        })),
+      };
+    }
 
     if (data.imagens) {
       updateData.imagens = {
-        deleteMany: {}, 
+        deleteMany: {},
         create: data.imagens.map((img) => ({
           id_cor: img.idCor,
           id_externo_storage: img.idExternoStorage,
-          tipo_visualizacao: img.tipoVisualizacao
-        }))
+          tipo_visualizacao: img.tipoVisualizacao,
+        })),
       };
     }
 
@@ -47,14 +57,19 @@ export class UpdateCustomizableUseCase {
         create: data.variacoes.map((variacao) => ({
           id_cor: variacao.idCor,
           id_tamanho: variacao.idTamanho,
-          estoque: variacao.estoque ?? 0
-        }))
+          estoque: variacao.estoque ?? 0,
+        })),
       };
     }
 
     return this.prisma.produtoPersonalizavel.update({
       where: { id },
       data: updateData,
+      include: {
+        categorias: { include: { categoria: true } },
+        imagens: { include: { cor: true } },
+        variacoes: { include: { cor: true, tamanho: true } },
+      },
     });
   }
 }

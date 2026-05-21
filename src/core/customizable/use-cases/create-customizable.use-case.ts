@@ -7,37 +7,47 @@ export class CreateCustomizableUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(data: CreateCustomizableDto) {
-    const categoriaExiste = await this.prisma.categoria.findUnique({
-      where: { id: data.idCategoria }
-    });
-
-    if (!categoriaExiste) {
-      throw new NotFoundException('A categoria informada não existe.');
+    if (data.categorias.length > 0) {
+      const found = await this.prisma.categoria.findMany({
+        where: { id: { in: data.categorias } },
+        select: { id: true },
+      });
+      if (found.length !== data.categorias.length) {
+        throw new NotFoundException('Uma ou mais categorias informadas não existem.');
+      }
     }
 
-    const produtoCriado = await this.prisma.produtoPersonalizavel.create({
+    return this.prisma.produtoPersonalizavel.create({
       data: {
         nome: data.nome,
         descricao: data.descricao,
-        id_categoria: data.idCategoria,
-        
+        preco: data.preco,
+
+        categorias: {
+          create: data.categorias.map((idCat) => ({
+            id_categoria: idCat,
+          })),
+        },
         imagens: {
           create: data.imagens.map((imagem) => ({
-             id_cor: imagem.idCor,
-             id_externo_storage: imagem.idExternoStorage,
-             tipo_visualizacao: imagem.tipoVisualizacao
-          }))
+            id_cor: imagem.idCor,
+            id_externo_storage: imagem.idExternoStorage,
+            tipo_visualizacao: imagem.tipoVisualizacao,
+          })),
         },
         variacoes: {
           create: data.variacoes.map((variacao) => ({
             id_cor: variacao.idCor,
             id_tamanho: variacao.idTamanho,
-            estoque: variacao.estoque ?? 0
-          }))
-        }
-      }
+            estoque: variacao.estoque ?? 0,
+          })),
+        },
+      },
+      include: {
+        categorias: { include: { categoria: true } },
+        imagens: { include: { cor: true } },
+        variacoes: { include: { cor: true, tamanho: true } },
+      },
     });
-
-    return produtoCriado;
   }
 }
