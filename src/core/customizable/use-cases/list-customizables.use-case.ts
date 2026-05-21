@@ -7,22 +7,41 @@ export class ListCustomizablesUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(params?: ListCustomizablesQueryDto) {
-    const { search, categoriaId } = params || {};
+    const { search, categoriaId, ativo, precoMin, precoMax, tamanhoSiglas } =
+      params || {};
+
+    const where: Record<string, unknown> = {};
+
+    if (search) {
+      where.nome = { contains: search, mode: 'insensitive' };
+    }
+
+    if (categoriaId) {
+      where.categorias = { some: { id_categoria: categoriaId } };
+    }
+
+    if (typeof ativo === 'boolean') {
+      where.ativo = ativo;
+    }
+
+    if (precoMin !== undefined || precoMax !== undefined) {
+      const precoFilter: Record<string, number> = {};
+      if (precoMin !== undefined) precoFilter.gte = precoMin;
+      if (precoMax !== undefined) precoFilter.lte = precoMax;
+      where.preco = precoFilter;
+    }
+
+    if (tamanhoSiglas && tamanhoSiglas.length > 0) {
+      where.variacoes = {
+        some: {
+          estoque: { gt: 0 },
+          tamanho: { sigla: { in: tamanhoSiglas } },
+        },
+      };
+    }
 
     return this.prisma.produtoPersonalizavel.findMany({
-      where: {
-        ...(search && {
-          nome: {
-            contains: search,
-            mode: 'insensitive',
-          },
-        }),
-        ...(categoriaId && {
-          categorias: {
-            some: { id_categoria: categoriaId },
-          },
-        }),
-      },
+      where,
       include: {
         categorias: {
           include: { categoria: true },
