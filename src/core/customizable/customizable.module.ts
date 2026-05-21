@@ -5,6 +5,7 @@ import { DatabaseModule } from '../../persistence/database/database.module'; // 
 import { ListCustomizablesUseCase } from './use-cases/list-customizables.use-case';
 import { UpdateCustomizableUseCase } from './use-cases/update-customizable.use-case';
 import { DeleteCustomizableUseCase } from './use-cases/delete-customizable.use-case';
+import { ToggleCustomizableStatusUseCase } from './use-cases/toggle-customizable-status.use-case';
 
 @Module({
   imports: [DatabaseModule],
@@ -14,6 +15,7 @@ import { DeleteCustomizableUseCase } from './use-cases/delete-customizable.use-c
     ListCustomizablesUseCase,
     UpdateCustomizableUseCase,
     DeleteCustomizableUseCase,
+    ToggleCustomizableStatusUseCase,
   ],
 })
 export class CustomizablesModule {}
