@@ -22,6 +22,11 @@ import { UpdateCustomizableUseCase } from './use-cases/update-customizable.use-c
 import { UpdateCustomizableDto } from './dtos/update-customizable.dto';
 import { DeleteCustomizableUseCase } from './use-cases/delete-customizable.use-case';
 import { ToggleCustomizableStatusUseCase } from './use-cases/toggle-customizable-status.use-case';
+import { ListCategoriesUseCase } from './use-cases/list-categories.use-case';
+import { ListSizesUseCase } from './use-cases/list-sizes.use-case';
+import { ListColorsUseCase } from './use-cases/list-colors.use-case';
+import { CreateColorUseCase } from './use-cases/create-color.use-case';
+import { CreateCategoryUseCase } from './use-cases/create-category.use-case';
 
 @Controller('produtos-personalizaveis')
 export class CustomizablesController {
@@ -31,9 +36,14 @@ export class CustomizablesController {
     private readonly updateCustomizableUseCase: UpdateCustomizableUseCase,
     private readonly deleteCustomizableUseCase: DeleteCustomizableUseCase,
     private readonly toggleCustomizableStatusUseCase: ToggleCustomizableStatusUseCase,
+    private readonly listCategoriesUseCase: ListCategoriesUseCase,
+    private readonly listSizesUseCase: ListSizesUseCase,
+    private readonly listColorsUseCase: ListColorsUseCase,
+    private readonly createColorUseCase: CreateColorUseCase,
+    private readonly createCategoryUseCase: CreateCategoryUseCase,
   ) {}
 
-@Get()
+  @Get()
   async list(
     @Query('search') search?: string,
     @Query('categoriaId') categoriaIdRaw?: string,
@@ -52,6 +62,43 @@ export class CustomizablesController {
     }
 
     return this.listCustomizablesUseCase.execute({ search, categoriaId });
+  }
+
+  @Get('categorias')
+  async listCategories() {
+    return this.listCategoriesUseCase.execute();
+  }
+
+  @Post('categorias')
+  async createCategory(@Body('nome') nome: string) {
+    if (!nome || nome.trim().length === 0) {
+      throw new BadRequestException('O campo "nome" é obrigatório.');
+    }
+    return this.createCategoryUseCase.execute(nome.trim());
+  }
+
+  @Get('tamanhos')
+  async listSizes() {
+    return this.listSizesUseCase.execute();
+  }
+
+  @Get('cores')
+  async listColors() {
+    return this.listColorsUseCase.execute();
+  }
+
+  @Post('cores')
+  async createColor(
+    @Body('nome') nome: string,
+    @Body('hexCode') hexCode: string,
+  ) {
+    if (!nome || nome.trim().length === 0) {
+      throw new BadRequestException('O campo "nome" é obrigatório.');
+    }
+    if (!hexCode || !/^#[0-9A-Fa-f]{6}$/.test(hexCode)) {
+      throw new BadRequestException('O campo "hexCode" deve ser um código hex válido (ex: #FF0000).');
+    }
+    return this.createColorUseCase.execute(nome.trim(), hexCode);
   }
 
   @Post()

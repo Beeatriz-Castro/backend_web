@@ -22,12 +22,12 @@ async function main() {
 
   await prisma.tamanho.createMany({
     data: [
-      { sigla: 'PP' },
       { sigla: 'P' },
       { sigla: 'M' },
       { sigla: 'G' },
       { sigla: 'GG' },
-      { sigla: 'XG' },
+      { sigla: 'G1' },
+      { sigla: 'G2' },
     ],
     skipDuplicates: true,
   });
