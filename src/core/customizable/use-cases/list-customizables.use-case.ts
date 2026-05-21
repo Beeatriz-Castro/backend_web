@@ -7,10 +7,13 @@ export class ListCustomizablesUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(params?: ListCustomizablesQueryDto) {
-    const { search, categoriaId } = params || {};
+    const { search, categoriaId, ativo } = params || {};
 
     return this.prisma.produtoPersonalizavel.findMany({
       where: {
+        ...(typeof ativo === 'boolean' && {
+          ativo,
+        }),
         ...(search && {
           nome: {
             contains: search,
@@ -24,10 +27,21 @@ export class ListCustomizablesUseCase {
       include: {
         categoria: true,
         imagens: {
-          include: { cor: true },
+          include: {
+            cor: true,
+          },
+          orderBy: {
+            id: 'asc',
+          },
         },
         variacoes: {
-          include: { cor: true, tamanho: true },
+          include: {
+            cor: true,
+            tamanho: true,
+          },
+          orderBy: {
+            id: 'asc',
+          },
         },
       },
       orderBy: { criado_em: 'desc' },

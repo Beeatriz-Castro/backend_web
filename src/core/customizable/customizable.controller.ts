@@ -47,9 +47,11 @@ export class CustomizablesController {
   async list(
     @Query('search') search?: string,
     @Query('categoriaId') categoriaIdRaw?: string,
+    @Query('ativo') ativoRaw?: string,
   ) {
     let categoriaId: number | undefined = undefined;
-    
+    let ativo: boolean | undefined = undefined;
+
     if (categoriaIdRaw) {
       const parsed = parseInt(categoriaIdRaw, 10);
       if (!isNaN(parsed)) {
@@ -57,11 +59,29 @@ export class CustomizablesController {
       }
     }
 
-    if (search && search.length > 200) {
-      throw new BadRequestException('O parâmetro search deve ter no máximo 200 caracteres.');
+    if (ativoRaw !== undefined) {
+      if (ativoRaw === 'true') {
+        ativo = true;
+      } else if (ativoRaw === 'false') {
+        ativo = false;
+      } else {
+        throw new BadRequestException(
+          'O parametro ativo deve ser true ou false.',
+        );
+      }
     }
 
-    return this.listCustomizablesUseCase.execute({ search, categoriaId });
+    if (search && search.length > 200) {
+      throw new BadRequestException(
+        'O parâmetro search deve ter no máximo 200 caracteres.',
+      );
+    }
+
+    return this.listCustomizablesUseCase.execute({
+      search,
+      categoriaId,
+      ativo,
+    });
   }
 
   @Get('categorias')
@@ -115,10 +135,12 @@ export class CustomizablesController {
   )
   async create(
     @UploadedFiles() arquivos: Array<Express.Multer.File>,
-    @Body('dados') dadosRaw: string, 
+    @Body('dados') dadosRaw: string,
   ) {
     if (!dadosRaw) {
-      throw new BadRequestException('O campo "dados" com o JSON do produto é obrigatório.');
+      throw new BadRequestException(
+        'O campo "dados" com o JSON do produto é obrigatório.',
+      );
     }
 
     let data: CreateCustomizableDto;
@@ -130,10 +152,14 @@ export class CustomizablesController {
 
     if (data.imagens && arquivos && arquivos.length > 0) {
       data.imagens = data.imagens.map((img) => {
-        const uploadedFile = arquivos.find(f => f.originalname === img.idExternoStorage);
+        const uploadedFile = arquivos.find(
+          (f) => f.originalname === img.idExternoStorage,
+        );
         return {
           ...img,
-          idExternoStorage: uploadedFile ? uploadedFile.filename : img.idExternoStorage,
+          idExternoStorage: uploadedFile
+            ? uploadedFile.filename
+            : img.idExternoStorage,
         };
       });
     }
@@ -159,7 +185,9 @@ export class CustomizablesController {
     @Body('dados') dadosRaw: string,
   ) {
     if (!dadosRaw) {
-      throw new BadRequestException('O campo "dados" com o JSON do produto é obrigatório.');
+      throw new BadRequestException(
+        'O campo "dados" com o JSON do produto é obrigatório.',
+      );
     }
 
     let data: UpdateCustomizableDto;
@@ -171,10 +199,14 @@ export class CustomizablesController {
 
     if (data.imagens && arquivos && arquivos.length > 0) {
       data.imagens = data.imagens.map((img) => {
-        const uploadedFile = arquivos.find(f => f.originalname === img.idExternoStorage);
+        const uploadedFile = arquivos.find(
+          (f) => f.originalname === img.idExternoStorage,
+        );
         return {
           ...img,
-          idExternoStorage: uploadedFile ? uploadedFile.filename : img.idExternoStorage,
+          idExternoStorage: uploadedFile
+            ? uploadedFile.filename
+            : img.idExternoStorage,
         };
       });
     }
@@ -183,8 +215,8 @@ export class CustomizablesController {
   }
 
   @Delete(':id')
-    remove(@Param('id', ParseIntPipe) id: number) {
-      return this.deleteCustomizableUseCase.execute(id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.deleteCustomizableUseCase.execute(id);
   }
 
   @Patch(':id/status')
@@ -193,7 +225,9 @@ export class CustomizablesController {
     @Body('ativo') ativo: boolean,
   ) {
     if (typeof ativo != 'boolean') {
-      throw new BadRequestException('O campo "ativo" deve ser um valor booleano (true ou false).');
+      throw new BadRequestException(
+        'O campo "ativo" deve ser um valor booleano (true ou false).',
+      );
     }
     return this.toggleCustomizableStatusUseCase.execute(id, ativo);
   }
