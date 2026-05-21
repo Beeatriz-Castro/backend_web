@@ -65,30 +65,47 @@ export class CustomizablesController {
       }
     }
 
-    if (ativoRaw === 'true') ativo = true;
-    if (ativoRaw === 'false') ativo = false;
+    if (ativoRaw !== undefined) {
+      if (ativoRaw === 'true') {
+        ativo = true;
+      } else if (ativoRaw === 'false') {
+        ativo = false;
+      } else {
+        throw new BadRequestException(
+          'O parametro ativo deve ser true ou false.',
+        );
+      }
+    }
 
     if (precoMinRaw) {
       const parsed = parseFloat(precoMinRaw);
-      if (!isNaN(parsed)) precoMin = parsed;
+      if (!isNaN(parsed)) {
+        precoMin = parsed;
+      }
     }
 
     if (precoMaxRaw) {
       const parsed = parseFloat(precoMaxRaw);
-      if (!isNaN(parsed)) precoMax = parsed;
+      if (!isNaN(parsed)) {
+        precoMax = parsed;
+      }
     }
 
     if (tamanhoSiglasRaw) {
       try {
         const parsed = JSON.parse(tamanhoSiglasRaw);
-        if (Array.isArray(parsed)) tamanhoSiglas = parsed;
+        if (Array.isArray(parsed)) {
+          tamanhoSiglas = parsed;
+        }
       } catch {
         tamanhoSiglas = undefined;
       }
     }
 
     if (search && search.length > 200) {
-      throw new BadRequestException('O parâmetro search deve ter no máximo 200 caracteres.');
+      throw new BadRequestException(
+        'O parâmetro search deve ter no máximo 200 caracteres.',
+      );
     }
 
     return this.listCustomizablesUseCase.execute({
@@ -133,7 +150,9 @@ export class CustomizablesController {
       throw new BadRequestException('O campo "nome" é obrigatório.');
     }
     if (!hexCode || !/^#[0-9A-Fa-f]{6}$/.test(hexCode)) {
-      throw new BadRequestException('O campo "hexCode" deve ser um código hex válido (ex: #FF0000).');
+      throw new BadRequestException(
+        'O campo "hexCode" deve ser um código hex válido (ex: #FF0000).',
+      );
     }
     return this.createColorUseCase.execute(nome.trim(), hexCode);
   }
@@ -152,10 +171,12 @@ export class CustomizablesController {
   )
   async create(
     @UploadedFiles() arquivos: Array<Express.Multer.File>,
-    @Body('dados') dadosRaw: string, 
+    @Body('dados') dadosRaw: string,
   ) {
     if (!dadosRaw) {
-      throw new BadRequestException('O campo "dados" com o JSON do produto é obrigatório.');
+      throw new BadRequestException(
+        'O campo "dados" com o JSON do produto é obrigatório.',
+      );
     }
 
     let data: CreateCustomizableDto;
@@ -167,10 +188,14 @@ export class CustomizablesController {
 
     if (data.imagens && arquivos && arquivos.length > 0) {
       data.imagens = data.imagens.map((img) => {
-        const uploadedFile = arquivos.find(f => f.originalname === img.idExternoStorage);
+        const uploadedFile = arquivos.find(
+          (f) => f.originalname === img.idExternoStorage,
+        );
         return {
           ...img,
-          idExternoStorage: uploadedFile ? uploadedFile.filename : img.idExternoStorage,
+          idExternoStorage: uploadedFile
+            ? uploadedFile.filename
+            : img.idExternoStorage,
         };
       });
     }
@@ -196,7 +221,9 @@ export class CustomizablesController {
     @Body('dados') dadosRaw: string,
   ) {
     if (!dadosRaw) {
-      throw new BadRequestException('O campo "dados" com o JSON do produto é obrigatório.');
+      throw new BadRequestException(
+        'O campo "dados" com o JSON do produto é obrigatório.',
+      );
     }
 
     let data: UpdateCustomizableDto;
@@ -208,10 +235,14 @@ export class CustomizablesController {
 
     if (data.imagens && arquivos && arquivos.length > 0) {
       data.imagens = data.imagens.map((img) => {
-        const uploadedFile = arquivos.find(f => f.originalname === img.idExternoStorage);
+        const uploadedFile = arquivos.find(
+          (f) => f.originalname === img.idExternoStorage,
+        );
         return {
           ...img,
-          idExternoStorage: uploadedFile ? uploadedFile.filename : img.idExternoStorage,
+          idExternoStorage: uploadedFile
+            ? uploadedFile.filename
+            : img.idExternoStorage,
         };
       });
     }
@@ -220,8 +251,8 @@ export class CustomizablesController {
   }
 
   @Delete(':id')
-    remove(@Param('id', ParseIntPipe) id: number) {
-      return this.deleteCustomizableUseCase.execute(id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.deleteCustomizableUseCase.execute(id);
   }
 
   @Patch(':id/status')
@@ -230,7 +261,9 @@ export class CustomizablesController {
     @Body('ativo') ativo: boolean,
   ) {
     if (typeof ativo != 'boolean') {
-      throw new BadRequestException('O campo "ativo" deve ser um valor booleano (true ou false).');
+      throw new BadRequestException(
+        'O campo "ativo" deve ser um valor booleano (true ou false).',
+      );
     }
     return this.toggleCustomizableStatusUseCase.execute(id, ativo);
   }

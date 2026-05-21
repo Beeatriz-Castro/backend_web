@@ -47,10 +47,21 @@ export class ListCustomizablesUseCase {
           include: { categoria: true },
         },
         imagens: {
-          include: { cor: true },
+          include: {
+            cor: true,
+          },
+          orderBy: {
+            id: 'asc',
+          },
         },
         variacoes: {
-          include: { cor: true, tamanho: true },
+          include: {
+            cor: true,
+            tamanho: true,
+          },
+          orderBy: {
+            id: 'asc',
+          },
         },
       },
       orderBy: { criado_em: 'desc' },
