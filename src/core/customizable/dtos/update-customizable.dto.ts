@@ -15,7 +15,8 @@ export type UpdateProductVariationDto = {
 export type UpdateCustomizableDto = {
     nome?: string;
     descricao?: string;
-    idCategoria?: number;
+    preco?: number;
+    categorias?: number[];
     imagens?: UpdateProductImageDto[];
     variacoes?: UpdateProductVariationDto[];
 }

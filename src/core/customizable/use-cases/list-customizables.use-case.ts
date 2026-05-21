@@ -18,11 +18,15 @@ export class ListCustomizablesUseCase {
           },
         }),
         ...(categoriaId && {
-          id_categoria: categoriaId,
+          categorias: {
+            some: { id_categoria: categoriaId },
+          },
         }),
       },
       include: {
-        categoria: true,
+        categorias: {
+          include: { categoria: true },
+        },
         imagens: {
           include: { cor: true },
         },

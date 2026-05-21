@@ -15,7 +15,8 @@ export type createProductVariationDto = {
 export type CreateCustomizableDto = {
     nome: string;
     descricao?: string;
-    idCategoria: number;
+    preco: number;
+    categorias: number[];
     imagens: CreateProductImageDto[];
     variacoes: createProductVariationDto[];
 }
